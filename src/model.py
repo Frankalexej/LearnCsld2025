@@ -324,6 +324,126 @@ class LinearFCEncode(LinearFC):
         return hid
 
 
+##################### New Non-linear Simple Model (20261126) #####################
+class NewNonlinearFCRecon(LinearFC):
+    def __init__(
+        self,
+        in_features,
+        hid_features,
+        out_features,
+        hidden_features=4,
+        beta=1.0
+    ):
+        super().__init__()
+
+        self.encoder = nn.Sequential(
+            nn.Linear(in_features, hidden_features),
+            nn.Softplus(beta=beta),
+            nn.Linear(hidden_features, hid_features)
+        )
+
+        self.decoder = nn.Sequential(
+            nn.Linear(hid_features, hidden_features),
+            nn.Softplus(beta=beta),
+            nn.Linear(hidden_features, out_features)
+        )
+
+    def forward(self, x):
+        hid = self.encode(x)
+        out = self.decoder(hid)
+        return out
+
+    def encode(self, x):
+        x = x.reshape(x.size(0), -1)
+        return self.encoder(x)
+
+    def set_freeze(
+        self,
+        freeze_encoder=False,
+        freeze_decoder=False
+    ):
+        for p in self.encoder.parameters():
+            p.requires_grad = not freeze_encoder
+
+        for p in self.decoder.parameters():
+            p.requires_grad = not freeze_decoder
+
+    def encoder_names(self):
+        # FULL consolidation
+        return ["encoder.", "decoder."]
+
+
+class NewNonlinearFCClass(LinearFC):
+    def __init__(
+        self,
+        in_features,
+        hid_features,
+        out_features,
+        hidden_features=4,
+        beta=1.0
+    ):
+        super().__init__()
+
+        self.encoder = nn.Sequential(
+            nn.Linear(in_features, hidden_features),
+            nn.Softplus(beta=beta),
+            nn.Linear(hidden_features, hid_features)
+        )
+
+        self.predictor = nn.Sequential(
+            nn.Linear(hid_features, hidden_features),
+            nn.Softplus(beta=beta),
+            nn.Linear(hidden_features, out_features)
+        )
+
+    def forward(self, x):
+        hid = self.encode(x)
+        out = self.predictor(hid)
+        return out
+
+    def encode(self, x):
+        x = x.reshape(x.size(0), -1)
+        return self.encoder(x)
+
+    def set_freeze(
+        self,
+        freeze_encoder=False,
+        freeze_decoder=False
+    ):
+        for p in self.encoder.parameters():
+            p.requires_grad = not freeze_encoder
+
+        for p in self.predictor.parameters():
+            p.requires_grad = not freeze_decoder
+
+    def encoder_names(self):
+        # FULL consolidation
+        return ["encoder.", "predictor."]
+
+class NewNonlinearFCEncode(LinearFC):
+    def __init__(
+        self,
+        in_features,
+        hid_features,
+        out_features,
+        hidden_features=4,
+        beta=1.0
+    ):
+        super().__init__()
+
+        self.encoder = nn.Sequential(
+            nn.Linear(in_features, hidden_features),
+            nn.Softplus(beta=beta),
+            nn.Linear(hidden_features, hid_features)
+        )
+
+    def forward(self, x):
+        return self.encode(x)
+
+    def encode(self, x):
+        x = x.reshape(x.size(0), -1)
+        return self.encoder(x)
+
 ##################### Non-linear Simple Model #####################
 """
 Notice that there is no difference bewteen NonLinearFC Recon and Class, just for compatibility of codes. 

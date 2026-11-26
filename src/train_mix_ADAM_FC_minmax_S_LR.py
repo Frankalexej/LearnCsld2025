@@ -365,13 +365,13 @@ def main(config_path, run_time=0, this_seed=0):
         # NOTE (20260323): We still additionally allowed RC -> CL by writing this part into the model. I think if we use a different task, we need to use a new decoder head. Even though the structure is the same, logically it is not reasonable to use old reconstruction head to do classification. 
         if pre_method != post_method: 
             print(f"{pre_method} -> {post_method}. Loading Encoder Only. ")
-            encoder_names = model1.encoder_names()
+            encoder_names = tuple(model1.encoder_names())
             enc_state = {k: v for k, v in state.items() if k.startswith(encoder_names)}
             model2.load_state_dict(enc_state, strict=False)
         elif out_features != out_features_2:
             # This is for the case of CL->CL with different number of classes, where we only load the encoder part. 
             print(f"CL -> CL with different number of classes. Loading Encoder Only. ")
-            encoder_names = model1.encoder_names()
+            encoder_names = tuple(model1.encoder_names())
             enc_state = {k: v for k, v in state.items() if k.startswith(encoder_names)}
             model2.load_state_dict(enc_state, strict=False)
         else: 
