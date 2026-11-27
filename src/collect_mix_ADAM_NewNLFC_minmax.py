@@ -163,7 +163,7 @@ def main(config_path, run_name=None, write_run_name=None,run_time=0):
                         hid_features=config.HID_FEATURES, 
                         out_features=config.OUT_FEATURES, 
                         hidden_features=config.HIDDEN_FEATURES, 
-                        beta=config.BETA).to(config.DEVICE)
+                        beta=config.SOFTPLUS_BETA).to(config.DEVICE)
 
     # Get and sort checkpoint files based on epoch number
     checkpoint_files = sorted(
